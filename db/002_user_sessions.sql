@@ -1,12 +1,12 @@
 CREATE TABLE user_sessions(
-    -- Session id to be used in dashboards and REFERENCES
+    -- session id to be used in dashboards and references
     session_id INT AUTO_INCREMENT PRIMARY KEY,
 
-    -- User ID references
-    user_id NOT NULL,
+    -- User ID reference
+    user_id INT NOT NULL,
 
-    -- Session attributes
-    session_start DATETIME NOT NULL DEFAULT_CURRENT TIME,
+    --Session Attributes 
+    session_start DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     session_end DATETIME DEFAULT NULL,
     session_duration INT DEFAULT NULL,
 
@@ -15,5 +15,5 @@ CREATE TABLE user_sessions(
         FOREIGN KEY (user_id)
         REFERENCES users(user_id)
         ON DELETE CASCADE
-        ON UPDATE CASCADE 
+        ON UPDATE CASCADE
 );

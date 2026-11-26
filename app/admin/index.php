@@ -39,10 +39,10 @@ if ($section === 'activity-logs'){
     $sessions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+if($action==='export'){
+    if($section==='activity-logs'){
+    
 
-if($action === 'export') {
-    if($section === 'activity-logs') {
-         
     $stmt = $pdo->query("
         SELECT * 
         FROM activity_logs
@@ -51,34 +51,32 @@ if($action === 'export') {
 
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    logactivity($pdo, $_SESSION['user_id'], 
-    $_SESSION['user_email'], 
-    'Export_Activity_Logs', 
-    'Success'
+    logActivity(
+        $pdo,
+        $_SESSION['user_id'],
+        $_SESSION['user_email'],
+        'export_activity_logs',
+        'success'
     );
+    
     exportCsv(
         'activity_logs',
         [
-            'Record ID',
-            'User ID',
-            'User Email',
-            'Action',
-            'Status',
-            'IP Address',
-            'User Agent',
-            'Date & Time'
+            'Record ID','User ID','User Email','Action',
+            'Status','IP Address','User Agent','Date & Time',
         ],
-        $rows
+        $rows   
     );
 
 
-
 }
-if ($section === 'activity-logs'){
-        // Activity Logs Query
-        $stmt = $pdo->query("
-        SELECT * 
+}
+if($action==='export'){
+if($section==='user-sessions'){
+    
 
+   $stmt = $pdo->query("
+        SELECT
             us.session_id,
             us.user_id,
             u.user_username,
@@ -87,112 +85,151 @@ if ($section === 'activity-logs'){
             us.session_start,
             us.session_end,
             us.session_duration
-
         FROM user_sessions us
         INNER JOIN users u
             ON us.user_id = u.user_id
-        ORDER BY session_start DESC
+        ORDER BY us.session_start DESC
     ");
 
-    $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    logactivity($pdo, $_SESSION['user_id'], 
-    $_SESSION['user_email'],
-    'Export_User_Sessions', 
-    'Success'
-
+    logActivity(
+        $pdo,
+        $_SESSION['user_id'],
+        $_SESSION['user_email'],
+        'export_user_sessions',
+        'success'
     );
 
-    foreach($rows as &$r) {
-        $r['session_end'] = $r['session_end'] ?? 'Active';
-
-        if ($r['session_duration'] !== null) {
-            $s = (int) $r['session_duration'];
-            $hours = floor($s / 3600);
-            $minutes = floor(($s % 3600) / 60);
-            $seconds = $s % 60;
-            $r['session_duration'] = sprintf(
+    foreach( $rows as &$row){
+        if($row['session_duration'] !== null){
+            $seconds = (int) $row['session_duration'];
+            $hours = floor($seconds / 3600);
+            $minutes = floor(($seconds % 3600) / 60);
+            $seconds = $seconds % 60;
+            $row['session_duration'] = sprintf(
                 '%02d hr %02d min %02d sec',
-                 $hours, $minutes, $seconds
-                 
-                 );
+                $hours,
+                $minutes,
+                $seconds
+            );
         } else {
-            $r['session_duration'] = 'Active';
+            $row['session_duration'] = 'Active';
         }
-
-        unset($r);
-
-
-        exportCsv(
-            'user_sessions',
-            [
-                'Session ID',
-                'User ID',
-                'Username',
-                'Email',
-                'Role',
-                'Session Start',
-                'Session End',
-                'Duration'
-            ],
-            $rows
-        );
-           
-
-
+    }
+    
+    exportCsv(
+        'user_sessions',
+        [
+            'Record ID','User ID','User Email','Action',
+            'Status','IP Address','User Agent','Date & Time',
+        ],
+        $rows   
+    );
 
 
 }
-
-
- }
-
-
- }
-
-
-
-
-
-
-
-
-
+}
 
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=, initial-scale=1.0">
-    <html lang="en" data-bs-theme="dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-       
-   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.8/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.0.4/css/dataTables.bootstap5.min.css"/>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container-box {
+            width: 95%;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #333;
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background-color: #bb2d3b;
+            color: white;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        #example {
+            width: 100% !important;
+        }
+
+        #example thead th {
+            background-color: #212529;
+            color: white;
+            white-space: nowrap;
+        }
+
+        #example tbody td {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 18px;
+        }
+    </style>
 </head>
 <body>
         <h1>Welcome, Admin!</h1>
 
-        <a href="../../auth/signout.php" class="">
+        <a href="../../auth/signout.php" class="btn btn-danger">
             Sign Out
         </a>
         <hr>
 
     <nav>
-        <a href="index.php?section=activity-logs" class="">Activity Logs </a>
-        <a href="index.php?section=user-sessions" class="">User Sessions </a>
+        <a href="index.php?section=activity-logs" class="btn btn-primary">Activity Logs </a>
+        <a href="index.php?section=user-sessions" class="btn btn-primary">User Sessions </a>
     </nav>
 
     <?php if ($section === 'activity-logs'): ?>
 
-        <h4>
-            <a href="index.php?section=activity-logs&amp;action=export">
-                Export CSV
-            </a>
+        <h4>Activity Logs
+            <a href="index.php?section=activity-logs&amp;action=export">Export CSV</a>
         </h4>
-
-        <h4>Activity Logs</h4>
 
         <table>
 
@@ -257,13 +294,11 @@ if ($section === 'activity-logs'){
 
     <?php if ($section === 'user-sessions'): ?>
 
-        <h4>User Sessions</h4>
+        <h4>User Sessions
+        <a href="index.php?section=user-sessions&amp;action=export">Export CSV</a>
+        </h4>
+        
 
-         <a href="index.php?section=activity-logs&amp;action=export">
-                Export CSV
-
-
-            </a>
         <table>
 
             <thead>

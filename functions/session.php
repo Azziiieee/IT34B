@@ -1,29 +1,22 @@
 <?php
-
-function startUserSession($pdo)
-{
-    if (!isset($_SESSION['user_id'])) {
+//Start User Session
+function startUserSession($pdo){
+    if(!isset($_SESSION['user_id'])){
         return false;
     }
 
-
     $user_id = $_SESSION['user_id'];
 
-
-    $stmt = $pdo->prepare(
-        "
-        INSERT INTO user_sessions (
-        user_id,
-        session_start
+    $stmt = $pdo->prepare("
+        INSERT INTO user_sessions(
+            user_id,
+            session_start
         )
-
-        VALUES(
+        VALUES (
             :user_id,
             NOW()
         )
-        "
-    
-    );
+    ");
 
     $stmt->execute([
         'user_id' => $user_id
@@ -32,9 +25,7 @@ function startUserSession($pdo)
     return $pdo->lastInsertId();
 }
 
-// End User session
-
-
+// End user session
 function endUserSession($pdo){
     if(!isset($_SESSION['session_id'])){
         return false;
@@ -53,14 +44,16 @@ function endUserSession($pdo){
             )
         WHERE session_id = :session_id
     ");
-    return $stmt -> execute ([
-        'session_id'=> $session_id
+
+    return $stmt -> execute([
+        'session_id' => $session_id
     ]);
+
 }
 
 // Check if user is already logged in
-
 function hasActiveUserSession($pdo,$user_id){
+
     $stmt= $pdo->prepare("
         SELECT session_id
         FROM user_sessions
@@ -79,8 +72,8 @@ function hasActiveUserSession($pdo,$user_id){
 function checkSessionTimeout(){
     global $pdo;
 
-    // Timeout variable 
-    // 10 seconds for testing 
+    // Timeout Variable
+    // 10 seconds for testing
     // 1800s = 30 mins
     $timeout = 1800;
 
@@ -90,14 +83,14 @@ function checkSessionTimeout(){
 
         if($inactive>=$timeout){
             logActivity(
-            $pdo,
-            $_SESSION['user_id'],
-            $_SESSION['user_email'] ?? null,
-            'logout-session-timeout',
-            'success'
+                $pdo,
+                $_SESSION['user_id'],
+                $_SESSION['user_email'] ?? null,
+                'logout-session-timeout',
+                'successs'
             );
 
-            // End database session
+        // End database session
         endUserSession($pdo);
 
         // Destroy php session
@@ -106,15 +99,14 @@ function checkSessionTimeout(){
 
         // Redirect
         header(
-            'Location: ' . BASE_URL . '/index.php?timeout=1'
+            'Location:' .
+            BASE_URL .
+            '/index.php?timeout=1'
         );
-    }
         }
-            
+    }
 
-// Update last activity
-$_SESSION['last_activity'] = time();
-
+    // Update last activity
+    $_SESSION['last_activity'] = time();
 }
-
 ?>

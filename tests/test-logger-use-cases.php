@@ -1,5 +1,6 @@
 <?php
 require_once('config/config.php');
+require_once('includes/activity-logger.php');
 
 $user_id = "root" ?? null;
 $user_email = "root" ?? null;
@@ -12,7 +13,7 @@ $buttons = [
     'Delete Record',
     'View Record',
     'Upload File',
-    'Download',
+    'Download File',
     'Search',
     'Generate Report'
 ];
@@ -24,21 +25,25 @@ $buttons = [
         <th>Action</th>
         <th>Test</th>
     </tr>
+
     <?php foreach ($buttons as $button): ?>
         <tr>
-            <td><?= htmlspecialchars($button)?></td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="action"
-                        value="<?= htmlspecialchars($button) ?>"
-                    >
-                    <button type="submit">Test</button>
-                </form>    
-            </td>
-        </tr>
-    <?php endforeach; ?>
-</table>    
 
+            <td><?= htmlspecialchars($button) ?></td>
+        <td>
+
+            <form method="post">
+                <input type="hidden" name="action"
+                    value="<?= htmlspecialchars($button) ?>"
+                >
+                <button type="submit">Test</button>
+            </form>
+
+        </td>
+    </tr>
+ <?php endforeach; ?>
+
+</table>
 
 <?php
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
@@ -56,13 +61,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     );
 
     if($success){
-        echo "<p> Activity: " . htmlspecialchars($action) .
-            " Status: " . htmlspecialchars($status) . 
-            " Log Inserted Successfully </p>" ;
-    }else{
+        echo "<p>Activity: " . htmlspecialchars($action) .
+            "Status: " . htmlspecialchars($status) .
+            " Log inserted successfully </p>";
+    } else {
         echo "<p>Failed to insert activity log</p>";
     }
 }
-
 
 ?>
